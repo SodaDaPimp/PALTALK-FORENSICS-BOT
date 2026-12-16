@@ -1,4 +1,4 @@
-PALTALK FORENSICS BOT 1.0  -  Created by SodaDaPimp
+PALTALK FORENSICS BOT 2.0  -  Created by SodaDaPimp
 ====================================================
 
 A black-box recorder for your Paltalk room. It records everybody coming and going, every chat line, mic turns,
@@ -38,6 +38,7 @@ THE PAGES
   COMMANDS      who may use each command: OFF, ADMINS or EVERYONE (click to change)
   SETTINGS      whisper only, room alerts, alert style, records, posture, the two things it can do BY ITSELF,
                 window size
+  GHIDRA LAB    looks inside a program without running it (Ghidra + YARA) - see GHIDRA LAB below
   HOW IT WORKS  help and the bot's own log
   SAVE turns gold when there are changes that aren't saved yet.
 
@@ -67,6 +68,11 @@ COMMANDS (admins; every one answers in the room - see COMMANDS.txt and HOW TO US
   !frecon <name>                  account age from paltalk.com
   !freload                        reads the settings file again
   !fspymode [on|off]              whisper only on or off (see below)
+  !triage                         the GHIDRA LAB's open file: its risk, YARA rules and findings
+  !decompile <address|function>   a function's C code (3 lines; all of it on the lab's CODE tab)
+  !xrefs <address|function>       what in the file calls or uses it (an import works too)
+  !strings <word>                 the file's strings with that word in them
+  !helpghidra                     the lab's commands
 
 WHISPER ONLY
   Switch it on on the Settings page, or type !fspymode (or !fspymode on) - !fspymode off switches it off.
@@ -89,15 +95,51 @@ FILES (next to the program)
   forensics_people.json   everybody it has seen
   forensics_config.json   the settings
   logs\           the bot's own log
+  ghidra_cases\   the GHIDRA LAB's cases (Ghidra's project for each file)
+  reports\        the lab's reports (HTML and JSON)
+  lab_exports\    patched copies saved from the lab's HEX tab
+  YaraRules\      the YARA rules the lab uses (add your own .yar files here)
+  runtime\        Ghidra, Java and YARA for the lab
 
 WITH THE OTHER BOTS
   Its commands have their own names (!fhelp, !fsearch, !freload, !fundo, !frecon, !fspymode), so they don't clash with
   other bots like the PALTALK MIC TIMER. If two bots share a command in the same room, switch one off.
 
+NEW ACCOUNTS (Detection page - like the War Bot's recon)
+  Everybody who comes in is looked up on paltalk.com (admins and trusted people aren't). An account made in the
+  last 30 days (you pick the days) is posted in the room right away, the War Bot's way:
+    [FORENSICS] 🚨 NEW ACCOUNT joined: Ghost48213 | Member since December 2026 (made this month)
+  With whisper only on, it is whispered to the admins instead. Several new accounts that come in together go in
+  one line; the same person is posted again only after 6 hours. Paltalk shows only the month an account was
+  made, so "30 days" means it could have been made that recently. It also goes on the Alerts page and in the
+  person's dossier. Switch it off on the Detection page.
+
 BAN EVASION (Detection page)
   Flags somebody on the room's ban list (HIGH), somebody back from the bounce list (WARN), names made to look
   like either (HIGH), and names like somebody bounced or dotted here before. Admins and trusted people never.
   A look-alike is only ever "looks like" - check before you act.
+
+GHIDRA LAB (looks inside a program - it is never run)
+  Open a file with OPEN FILE, or drop it on the window. YARA checks it against the rules in the YaraRules folder
+  at once; then Ghidra imports and analyses it (the first time can take a few minutes - STOP stops it and keeps
+  YARA's answer). The banner's ticker shows what the lab is doing and the file's risk.
+  TRIAGE    the risk score (Ghidra + YARA, 0-100), the findings (double-click one to see its code), the file's
+            SHA-256 and MD5; Open report (an HTML report in reports\), Triage again, Post in room
+  CODE      the functions (type in the box to find one), the assembly and the C code side by side; Xrefs lists
+            what uses it, Big view opens them in a big window
+  EDIT      rename a function or a variable, change a variable's type, add a C struct
+  HEX       read bytes at an address or a function; patch bytes; Export saves a patched copy in lab_exports\
+            (never over the file you opened)
+  SEARCH    text, functions, imports, labels, hex bytes (4D 5A) or an address - double-click a match
+  CASES     every file looked at: open one again, open its report, delete it
+  CONSOLE   what Ghidra and YARA print while they work
+  SETTINGS  where Ghidra, Java and YARA are, Java memory, time limits, auto-analysis, keep cases, the room alert,
+            the room command wait and Ghidra's analysers
+  Renames, types and patches are kept in the file's case (ghidra_cases\) and come back when it is opened again.
+  A file that isn't a program (a text file, say) gets YARA's check only - the lab says so.
+  WHAT IT NEEDS  Ghidra 12.2 in runtime\ghidra, a Java 25 JDK in runtime\jdk25 and YARA (yara64.exe) in
+            runtime\yara - or set their folders on the lab's SETTINGS tab. Without Ghidra the lab still scans with
+            YARA; without yara64.exe it uses its own small YARA.
 
 TRYING IT IN SOMEBODY ELSE'S ROOM
   Start it with --watch: it reads the room and fills the banner, but never posts, answers or dots.

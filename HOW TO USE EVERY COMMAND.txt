@@ -1,4 +1,4 @@
-PALTALK FORENSICS BOT 1.0 - HOW TO USE EVERY COMMAND
+PALTALK FORENSICS BOT 2.0 - HOW TO USE EVERY COMMAND
 ==============================================================
 A plain-English guide. For the short list, see COMMANDS.txt.
 
@@ -10,7 +10,7 @@ HOW THIS WORKS - READ THIS FIRST
   with "!". The command must be the whole message. Capitals don't
   matter: !THREAT and !threat are the same.
 
-* All 30 commands are for the room's ADMINS by default. The COMMANDS
+* All 35 commands are for the room's ADMINS by default. The COMMANDS
   page in the program has a switch for each one - OFF, ADMINS or
   EVERYONE. Click it to change it, then click SAVE.
 
@@ -119,6 +119,11 @@ HOW THIS WORKS - READ THIS FIRST
   How old somebody's Paltalk account is, read from paltalk.com. A
   brand-new account in a busy room is worth a look.
     !frecon Hellraiser
+  The bot also does this by itself for everybody who comes in: an
+  account made in the last 30 days is posted in the room right away
+  ("NEW ACCOUNT joined: Ghost48213 | Member since December 2026 (made
+  this month)"), or whispered to the admins with whisper only on.
+  Detection page > New accounts switches it off or changes the days.
 
 
 3. MIC
@@ -236,7 +241,49 @@ HOW THIS WORKS - READ THIS FIRST
   changed it by hand.
 
 
-9. WITH OTHER BOTS
+9. GHIDRA LAB - LOOKING INSIDE A FILE
+==============================================================
+
+The GHIDRA LAB page looks inside a program - a file somebody sent,
+say - WITHOUT RUNNING IT. YARA checks it against your rules in a
+second, then Ghidra takes it apart (the first time can take a few
+minutes; after that its case opens again in seconds). Open a file with
+OPEN FILE, or drop it on the bot's window. Only you can open a file,
+on the bot's own page: the room's commands work on the file that is
+open, and nobody can name a file on your PC from the chat.
+
+!triage
+  The open file's risk score (0-100: Ghidra's findings plus YARA's),
+  the YARA rules it matched and its findings, worst first.
+    [FORENSICS] TRIAGE labtarget.exe | risk 100/100 HIGH | 12 findings
+
+!decompile <address or function>
+  A function's code in C, as Ghidra rebuilt it - three lines in the
+  room at most; all of it is on the lab's CODE tab.
+    !decompile main
+    !decompile 0x140001760
+
+!xrefs <address or function>
+  What in the file calls or uses it. A Windows function the file
+  imports works too.
+    !xrefs VirtualAllocEx
+
+!strings <word>
+  The text in the file with that word in it (2 letters at least).
+    !strings http
+
+!helpghidra
+  These commands, in two lines.
+
+  One person waits 5 seconds between !triage, !decompile, !xrefs and
+  !strings (change it on the lab's SETTINGS tab: Room command wait).
+  When a file is done the bot posts one line about it in the room -
+  its name, risk, YARA rules and top findings, never a file path
+  (switch that off on the lab's SETTINGS tab). With whisper only on,
+  all of it is whispered to the admins.
+
+
+10. WITH OTHER BOTS
 ==============================================================
 
 The commands that could clash with other bots start with an "f"

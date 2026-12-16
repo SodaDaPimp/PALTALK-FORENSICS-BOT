@@ -1,11 +1,11 @@
-PALTALK FORENSICS BOT 1.0 - ALL CHAT COMMANDS
+PALTALK FORENSICS BOT 2.0 - ALL CHAT COMMANDS
 ==============================================================
 
 These are typed in the Paltalk room's chat box (or whispered to the
 admins - see WHISPER ONLY below). The command must be the whole message
 and starts with "!". Capitals don't matter.
 
-WHO MAY USE THEM: all 30 commands are for the room's ADMINS by default.
+WHO MAY USE THEM: all 35 commands are for the room's ADMINS by default.
 The COMMANDS page in the program has a switch for each one: OFF, ADMINS
 or EVERYONE (click to change, then SAVE). Somebody who may not use a
 command is told so in one short line. A switched-off command answers
@@ -57,6 +57,9 @@ PEOPLE
 !clones                    look-alike names in the room right now
                            (and names made to look like an admin)
 !frecon <name>             how old a Paltalk account is (paltalk.com)
+                           (the bot also checks everybody who comes in
+                           and posts a NEW ACCOUNT - Detection page >
+                           New accounts)
 
 --------------------------------------------------------------
 MIC
@@ -105,6 +108,24 @@ POSTURE
                            as they come in (and red-dotted, if that is
                            switched on on the Settings page)
 !unlock                    posture back to NORMAL
+
+--------------------------------------------------------------
+GHIDRA LAB (the file open on the bot's GHIDRA LAB page)
+--------------------------------------------------------------
+!triage                    the open file's risk score (0-100), the
+                           YARA rules it matched and what Ghidra found
+!decompile <address|function>
+                           a function's C code (3 lines in the room at
+                           most - all of it is on the GHIDRA LAB page)
+!xrefs <address|function>  what in the file calls or uses it (an
+                           import works too: !xrefs VirtualAllocEx)
+!strings <word>            the file's strings with that word in them
+!helpghidra                these commands
+
+A file is only ever opened on the bot's own GHIDRA LAB page, and it is
+never run - nobody can name a file on the PC from the room. One person
+waits 5 seconds between !triage, !decompile, !xrefs and !strings (the
+lab's SETTINGS tab: Room command wait).
 
 --------------------------------------------------------------
 THE BOT
