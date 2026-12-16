@@ -1,0 +1,245 @@
+PALTALK FORENSICS BOT 1.0 - HOW TO USE EVERY COMMAND
+==============================================================
+A plain-English guide. For the short list, see COMMANDS.txt.
+
+
+HOW THIS WORKS - READ THIS FIRST
+==============================================================
+
+* Every command is typed in the Paltalk room's chat box, starting
+  with "!". The command must be the whole message. Capitals don't
+  matter: !THREAT and !threat are the same.
+
+* All 30 commands are for the room's ADMINS by default. The COMMANDS
+  page in the program has a switch for each one - OFF, ADMINS or
+  EVERYONE. Click it to change it, then click SAVE.
+
+* Who counts as an admin: the names on the Lists page, and anybody
+  the bot has seen dot somebody. Click "Get admins from Paltalk" on
+  the Lists page (with the room's Admin Console open on its Admins
+  tab) and every admin of the room is on the list.
+
+* Every command gets an answer, and every answer starts with
+  [FORENSICS]. Somebody who may not use a command is told so:
+    [FORENSICS] !dossier is for the room's admins, BigMike.
+
+* "name" means a Paltalk nickname. You can type the whole name or
+  just the start of it - !dossier Hell finds Hellraiser when the bot
+  knows only one person whose name starts with "Hell". An @ in front
+  is fine too: !dossier @Hellraiser
+
+* Numbers you can leave out have a usual value. !autopsy is the last
+  10 minutes; !autopsy 30 is the last 30.
+
+* WHISPER ONLY: when it is on, the bot whispers every answer to the
+  room's admins instead of posting it in the room, and admins can
+  whisper their commands to it (type / in the room's box, pick All
+  Admins, then type the command). See section 8.
+
+
+1. REPORTS - WHAT IS GOING ON
+==============================================================
+
+!fhelp
+  Lists the bot's commands (the ones that aren't switched off).
+  !forensics does the same.
+
+!autopsy [minutes]
+  What happened in the room in the last few minutes - 10 if you
+  leave the number out, up to 720.
+    !autopsy
+    !autopsy 30
+  Answer:
+    [FORENSICS] Last 10 min: 1 came in, 1 left, 12 lines (most: Eve
+    5), 2 mic turns, 1 dot (Neon 1), 0 alerts. Now 29 here, threat
+    0/100 LOW.
+  If there were alerts, a second line shows the worst three.
+
+!timeline [how many]
+  The last things that happened: people coming in and leaving, dots,
+  bounces and alerts, with the time. 5 if you leave the number out,
+  up to 10.
+    !timeline 8
+
+!shiftreport [hours]
+  The last hours in two lines - 8 if you leave the number out, up to
+  24: the totals, the most people in the room at once, how many
+  different people came in, and who talked most. Good for handing the
+  room over to the next admin.
+    !shiftreport 4
+
+!roomhealth
+  One line about the room right now:
+    [FORENSICS] 29 here, 0 on mic, 0.0 lines a minute, threat 0/100
+    LOW, posture NORMAL, 0 alerts in 30 min, recording for 43s.
+
+!threat
+  The room's threat score from 0 to 100 and why. The score comes from
+  the alerts of the last 15 minutes (a HIGH alert counts most) and the
+  posture. 0-24 is LOW, 25-59 ELEVATED, 60 and up HIGH.
+    [FORENSICS] Room threat 0/100 LOW - last 15 min: 0 HIGH, 0 WARN,
+    0 NOTICE.
+
+
+2. PEOPLE
+==============================================================
+
+!dossier <name>
+  Everything the bot knows about somebody: visits, time in the room,
+  lines, mic time, dots, flags and a risk score - and whether they are
+  on the room's ban list or bounce list in Paltalk.
+    !dossier Hellraiser
+  If the bot has never seen them but they are on the room's ban list,
+  it says so too.
+
+!replay <name> [how many]
+  That person's last lines - 3 if you leave the number out, up to 5.
+    !replay Hellraiser
+    !replay Hellraiser 5
+
+!associates <name>
+  Who usually comes in with that person (within a minute of each
+  other, at least twice). Handy for spotting a group that always
+  arrives together.
+    !associates Hellraiser
+
+!matchstyle <name>
+  Whose writing theirs is most like - the same spellings, short forms,
+  punctuation and emojis (it compares little groups of three
+  characters). It needs 30 lines from each person. It is a hint, never
+  proof.
+    !matchstyle Hellraiser
+
+!clones
+  Look-alike names in the room right now (He11raiser and Hellraiser),
+  and names made to look like one of the room's admins.
+    [FORENSICS] No look-alike names in the room now (29 checked).
+
+!frecon <name>
+  How old somebody's Paltalk account is, read from paltalk.com. A
+  brand-new account in a busy room is worth a look.
+    !frecon Hellraiser
+
+
+3. MIC
+==============================================================
+
+!miclog [how many]
+  The last mic turns and how long each was - 5 if you leave the
+  number out, up to 10 - and who is on the mic now.
+    !miclog
+
+!micimpact <name>
+  How much the room types while that person is on the mic, compared
+  with usual. Needs at least a minute of their mic time.
+    !micimpact Eve
+  Answer:
+    [FORENSICS] While Eve is on mic the others type 6.0 lines a minute
+    (3 turns, 12m00s on mic); usually they type 3.0 - 200% of usual.
+
+
+4. ADMINS
+==============================================================
+
+!audit [minutes]
+  What the admins did in the last minutes - dots, undots and bounces,
+  and to whom. 60 if you leave the number out.
+    !audit
+    !audit 120
+
+!adminstats [hours]
+  Each admin's dots, undots and bounces. Without a number it is all
+  time; with one, only the last hours.
+    !adminstats
+    !adminstats 24
+
+
+5. SEARCH AND CASES
+==============================================================
+
+!fsearch <word>
+  Who said a word in the last 7 days, how often, and the last three
+  times with the date and time. Commands and the bot's own answers are
+  left out.
+    !fsearch scam
+
+!exportcase [minutes]
+  Saves the last minutes (30 if you leave the number out) as a case
+  file in the "cases" folder next to the program, with a .sha256
+  fingerprint. Keep the fingerprint somewhere else: then it proves the
+  case file was never changed.
+    !exportcase 60
+
+
+6. LISTS
+==============================================================
+
+!trust <name>  /  !untrust <name>
+  The detectors leave trusted people alone (regulars with names that
+  look like somebody else's, for example). !untrust takes them off the
+  list again.
+
+!watch <word>  /  !unwatch <word>
+  A watch word raises an alert whenever somebody says it. !watch on its
+  own lists the watch words.
+    !watch scam
+
+!blacklist <name>  /  !unblacklist <name>
+  An alert when that name - or a name made to look like it - comes in.
+  !blacklist on its own lists the blacklist.
+    !blacklist Hellraiser
+
+  The room's real ban list is read from Paltalk itself: Lists page >
+  "Get ban list from Paltalk", with the room's Admin Console open on
+  its Bans & Bounces tab. It only reads the list - it never unbans
+  anybody.
+
+
+7. POSTURE
+==============================================================
+
+!defcon normal | elevated | lockdown
+  Sets the room's posture. !defcon on its own says what it is now.
+  ELEVATED raises the shield and makes every alert count more.
+
+!lockdown
+  Posture LOCKDOWN: everybody new is flagged as they come in. If
+  "In LOCKDOWN, red-dot everybody new" is switched on on the Settings
+  page, they are red-dotted too (it is off unless you switch it on).
+
+!unlock
+  Posture back to NORMAL.
+
+
+8. THE BOT ITSELF
+==============================================================
+
+!fspymode [on | off]
+  WHISPER ONLY. !fspymode (or !fspymode on) switches it on and
+  !fspymode off switches it off. You can also use the switch on the
+  Settings page.
+  While it is on, everything the bot says - answers, alerts, "Forensics
+  Bot Loaded" and "Disconnected" - goes to the room's admins as a
+  whisper and never to the room. Admins can whisper commands to it.
+  Its answers about whisper only are always whispered, so the room
+  never learns it was on.
+  While it is off, whispered commands are left alone - except a
+  whispered !fspymode, which switches whisper only on without the room
+  seeing anything.
+
+!fundo
+  Takes the bot's own last dot off again (if you switched on one of
+  the things it can do by itself on the Settings page).
+
+!freload
+  Reads the settings file again (forensics_config.json), if you
+  changed it by hand.
+
+
+9. WITH OTHER BOTS
+==============================================================
+
+The commands that could clash with other bots start with an "f"
+(!fhelp, !fsearch, !fundo, !frecon, !freload, !fspymode). If two bots
+in the same room share a command, switch it off in one of them on its
+Commands page.

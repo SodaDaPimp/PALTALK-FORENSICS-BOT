@@ -1,0 +1,109 @@
+PALTALK FORENSICS BOT 1.0  -  Created by SodaDaPimp
+====================================================
+
+A black-box recorder for your Paltalk room. It records everybody coming and going, every chat line, mic turns,
+dots and bounces, watches for trouble (look-alike names, admin impersonators, clone waves, floods, ghosts...)
+and answers the room's admins with reports.
+
+START
+1. Open your room in Paltalk.
+2. Double-click "PALTALK FORENSICS BOT Created by SodaDaPimp.exe".
+3. Pick your room at the top and click CONNECT. It says "Forensics Bot Loaded" in the room (switch that off
+   on the Settings page if you like).
+4. Lists page > "Get admins from Paltalk" (open the room's Admin Console on its Admins tab first), then SAVE.
+   Until then only admins seen dotting somebody - and you, whispering from the account the bot runs on - can
+   use the commands.
+5. Lists page > "Get ban list from Paltalk" (open the room's Admin Console on its Bans & Bounces tab first).
+   It reads Banned Members and Bounced, and ban evasion then flags those names - and names made to look like
+   them (He11raiser for Hellraiser) - when they come in. While connected it reads them again by itself every
+   minute whenever the Admin Console is open. It only reads the lists: it never unbans anybody.
+
+THE BANNER IS LIVE
+  Data Ingestion      chat lines (blue) and people coming and going (green) each minute, the last 30 minutes
+  Network Analysis    the people in the room: red = flagged, amber = new, blue = admin; lines join people who came in together
+  Activity Timeline   the last five things that happened
+  Forensic Overview   what the recording is made of (chat, people, admin actions, alerts)
+  Threat Detection    the room's threat score (alerts of the last 15 minutes) and the posture
+  Top Keywords        the last hour's most-said words (watch words in red)
+  The shield turns amber (ELEVATED) or red (LOCKDOWN) and flashes on every alert; the line under the title
+  scrolls what it is recording. Click a panel to open its page.
+
+THE PAGES
+  LIVE FEED     everything as it happens, and who is in the room now with a risk score (Dossier, Trust)
+  PEOPLE        everybody it has seen: search, dossier, Trust / Untrust / Blacklist, account age from paltalk.com
+  ALERTS        every alert; Export case, Lockdown, Unlock, Post threat in room
+  DETECTION     switch each detector on or off and set its numbers
+  LISTS         Admins, Trusted people, Watch words, Blacklist (type in the box, press Enter or Add);
+                Get admins / Get ban list from Paltalk
+  COMMANDS      who may use each command: OFF, ADMINS or EVERYONE (click to change)
+  SETTINGS      whisper only, room alerts, alert style, records, posture, the two things it can do BY ITSELF,
+                window size
+  HOW IT WORKS  help and the bot's own log
+  SAVE turns gold when there are changes that aren't saved yet.
+
+COMMANDS (admins; every one answers in the room - see COMMANDS.txt and HOW TO USE EVERY COMMAND.txt)
+  !fhelp (or !forensics)          the list of commands
+  !autopsy [minutes]              what happened in the last minutes
+  !timeline [how many]            the last events
+  !audit [minutes]                what the admins did (dots, bounces)
+  !adminstats [hours]             dots and bounces per admin
+  !dossier <name>                 everything known about somebody
+  !replay <name> [how many]       somebody's last lines
+  !miclog [how many]              the last mic turns
+  !micimpact <name>               what happens to the room when somebody takes the mic
+  !fsearch <word>                 who said it, and when
+  !associates <name>              who comes and goes with somebody
+  !matchstyle <name>              whose typing looks like theirs (a hint, not proof)
+  !clones                         look-alike names in the room
+  !threat                         the threat score and why
+  !roomhealth                     how lively the room is
+  !shiftreport [hours]            a report of the last hours
+  !exportcase [minutes]           saves a case file (with its SHA-256 fingerprint) in the cases folder
+  !trust / !untrust <name>        the detectors leave trusted people alone
+  !watch / !unwatch <word>        watch words raise an alert
+  !blacklist / !unblacklist <name>
+  !defcon normal|elevated|lockdown, !lockdown, !unlock
+  !fundo                          takes the bot's own last dot off
+  !frecon <name>                  account age from paltalk.com
+  !freload                        reads the settings file again
+  !fspymode [on|off]              whisper only on or off (see below)
+
+WHISPER ONLY
+  Switch it on on the Settings page, or type !fspymode (or !fspymode on) - !fspymode off switches it off.
+  While it is on, everything the bot says - answers, alerts, Loaded and Disconnected - goes to the room's
+  admins as a whisper (Paltalk's "/" then All Admins), never to the room. Its answers about whisper only are
+  always whispered, so the room never learns it was on.
+  Admins can whisper commands to it then too (and so can you, from the account the bot runs on). While whisper
+  only is off, whispered commands are left alone - except a whispered !fspymode, which switches it on without
+  the room seeing anything.
+  To whisper, Paltalk's room has to come to the front for a moment. A whisper that can't go is tried again a
+  few times; it is never posted in the room instead.
+
+BY ITSELF (off unless you switch them on, Settings page)
+  Red-dot admin impersonators as they come in; in LOCKDOWN, red-dot everybody new as they come in.
+
+FILES (next to the program)
+  records\        one file a day of everything recorded (kept 30 days)
+  cases\          case files and their .sha256 fingerprints (keep the fingerprint somewhere else: then it proves
+                  the case file wasn't changed)
+  forensics_people.json   everybody it has seen
+  forensics_config.json   the settings
+  logs\           the bot's own log
+
+WITH THE OTHER BOTS
+  Its commands have their own names (!fhelp, !fsearch, !freload, !fundo, !frecon, !fspymode), so they don't clash with
+  other bots like the PALTALK MIC TIMER. If two bots share a command in the same room, switch one off.
+
+BAN EVASION (Detection page)
+  Flags somebody on the room's ban list (HIGH), somebody back from the bounce list (WARN), names made to look
+  like either (HIGH), and names like somebody bounced or dotted here before. Admins and trusted people never.
+  A look-alike is only ever "looks like" - check before you act.
+
+TRYING IT IN SOMEBODY ELSE'S ROOM
+  Start it with --watch: it reads the room and fills the banner, but never posts, answers or dots.
+
+WHAT YOU NEED
+  Windows 10 or 11 and the Paltalk app for Windows, signed in with an account that is an admin of the room.
+  The bot runs on your own Paltalk account: open your room in Paltalk first, then start the bot.
+  Windows may say "Windows protected your PC" the first time (the program isn't signed): click
+  "More info", then "Run anyway".
