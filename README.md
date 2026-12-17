@@ -2,22 +2,26 @@
   <img src="pictures/00_banner.jpg" alt="PALTALK FORENSICS BOT" width="720">
 </p>
 
-<h1 align="center">PALTALK FORENSICS BOT 2.0</h1>
+<h1 align="center">PALTALK FORENSICS BOT 3.0</h1>
 <p align="center"><b>Created by SodaDaPimp</b></p>
 
-A black-box recorder for your Paltalk room. It records everybody coming and going, every chat line, mic turn, dot and bounce. It watches for trouble: ban evaders, look-alike names, admin impersonators, clone waves, floods and ghosts. And it answers your room's admins with reports, out loud in the room or **whispered to the admins only**. Its **Ghidra Lab** looks inside a program somebody sent - without ever running it.
+A black-box recorder for your Paltalk room. It records everybody coming and going, every chat line, mic turn, dot and bounce. It watches for trouble: ban evaders, look-alike names, admin impersonators, clone waves, floods and ghosts. And it answers your room's admins with reports, out loud in the room or **whispered to the admins only**. Four investigator tools come with it: the **Ghidra Lab** looks inside a program somebody sent - without ever running it; the **Watchdog** guards the files that reach this PC and Paltalk itself; **Nmap** scans a machine you own; and **OSINT** looks an address, a name or a file up across the threat-intel feeds. Everything it finds is kept with a SHA-256 fingerprint that proves it was never changed.
 
 <p align="center">
   <img src="pictures/01_live_feed.png" alt="The Forensics Bot recording a room live" width="720">
 </p>
 
-## ✨ New in 2.0
+## ✨ New in 3.0
 
-- **🧬 Ghidra Lab** - a new page that looks inside a program (a file somebody sent, say) **without running it**. YARA checks it against your rules in a second, then Ghidra takes it apart: a risk score from 0 to 100, risky Windows calls (process injection, registry Run keys, shell commands), links and IP addresses, packers, the code of every function in C, who calls what, a hex view with patching, search, and an HTML report for every file. Five new room commands: `!triage`, `!decompile`, `!xrefs`, `!strings` and `!helpghidra`. [More below](#-ghidra-lab).
-- **🚨 New accounts** - everybody who comes in is looked up on paltalk.com, and an account made in the last 30 days is posted in the room right away (whispered to the admins with whisper only on):
-  `[FORENSICS] 🚨 NEW ACCOUNT joined: Ghost48213 | Member since December 2026 (made this month)`
-  Switch it on or off, and pick the days, on the Detection page.
-- The banner's ticker shows what the lab is doing and the open file's risk. The pictures below are new.
+Three new pages, each its own investigator - and every one keeps its findings as a case with a SHA-256 fingerprint, the same chain of custody as the rest of the bot.
+
+- **🛡️ Watchdog** - guards the files that land on this PC (your Downloads folder, say) and Paltalk itself. A new program gets a risk score the moment it arrives; Paltalk's own DLLs are checked to be signed and unchanged. A risky file can be locked away in a vault where Windows can't run it. [More below](#️-watchdog).
+- **🌐 Nmap** - a real network scanner, run from this PC with your IP. Scan this machine or a host you own and read back the open ports, the services and the OS. The room can only ever scan this PC or a target you named yourself - never an address somebody types in chat. [More below](#-nmap).
+- **🔭 OSINT** - looks an indicator up across the open threat-intel feeds: an IP, a domain, a file hash, or an account. It **only ever sends the indicator out, over HTTPS** - never who asked, never anything about your PC, and there is no Discord or any other webhook. Your API keys are locked to your Windows account and never shown. [More below](#-osint).
+- **🔐 An encrypted vault and a decryptor.** Evidence can be sealed in an AES-256 vault, and a small standalone decryptor (on the command line or with a window) opens the `.enc` files later.
+- **Twelve new room commands** join the ones from before - the Watchdog's, Nmap's and OSINT's - for **53 in all**. The banner's ticker and every panel keep showing what the bot is doing.
+
+> Coming from 2.0? Everything you already use is unchanged. 2.0 added the **🧬 Ghidra Lab** - a page that takes a program apart without running it (risk score, risky Windows calls, the code in C, a hex view, reports). It's all still here, [further down](#-ghidra-lab).
 
 ## 🎬 Watch it live
 
@@ -33,7 +37,7 @@ Recorded live in a real room, in **whisper only** mode: every command and every 
 
 ## ⬇️ Download
 
-**[Download PALTALK FORENSICS BOT 2.0 - Public Release.zip](https://github.com/SodaDaPimp/PALTALK-FORENSICS-BOT/raw/main/PALTALK%20FORENSICS%20BOT%202.0%20-%20Public%20Release.zip)** (also on the [Releases page](https://github.com/SodaDaPimp/PALTALK-FORENSICS-BOT/releases/latest))
+**[Download PALTALK FORENSICS BOT 3.0 - Public Release.zip](https://github.com/SodaDaPimp/PALTALK-FORENSICS-BOT/raw/main/PALTALK%20FORENSICS%20BOT%203.0%20-%20Public%20Release.zip)** (also on the [Releases page](https://github.com/SodaDaPimp/PALTALK-FORENSICS-BOT/releases/latest))
 
 Unzip it anywhere (the Desktop is fine) and double-click **PALTALK FORENSICS BOT Created by SodaDaPimp.exe**. There's nothing to install.
 
@@ -45,15 +49,17 @@ The zip has:
 |---|---|
 | `PALTALK FORENSICS BOT Created by SodaDaPimp.exe` | The program |
 | `HOW TO USE.txt` | How to set it up and use every page |
-| `COMMANDS.txt` | All 35 chat commands in a short list |
+| `COMMANDS.txt` | All 53 chat commands in a short list |
 | `HOW TO USE EVERY COMMAND.txt` | Every command explained, with examples and the answers it gives |
-| `runtime\README.txt` | Where to put Ghidra, Java and YARA for the Ghidra Lab |
+| `runtime\README.txt` | Where to put Ghidra, Java, YARA and nmap for the extra tools |
 
 ## What you need
 
 - Windows 10 or 11
 - The Paltalk app for Windows, signed in with an account that is an admin (or the owner) of the room. The bot reads the room with your account: the people list, the chat, the mics, and the Admin Console's admins and ban list.
-- For the Ghidra Lab: Ghidra, Java and YARA - all free, see [What the lab needs](#what-the-lab-needs). Without them the lab still checks files with its own small YARA.
+- For the **Ghidra Lab**: Ghidra, Java and YARA - all free, see [What the lab needs](#what-the-lab-needs). Without them the lab still checks files with its own small YARA.
+- For **Nmap**: `nmap.exe` in `runtime\nmap\` - free, see [Nmap](#-nmap). Without it the page tells you where to get it.
+- For **OSINT**: nothing to install. The free feeds (IP geolocation, DNS) work out of the box; VirusTotal, AbuseIPDB, Shodan and HIBP need your own free API keys, typed on the OSINT page.
 
 ## Getting started
 
@@ -74,9 +80,12 @@ Leave the bot open. It only records while it's connected.
 - **Clone waves, join surges, mass leaving, floods, ghosts, room hoppers, odd letters, links, watch words, mass dotting** - each one a switch with its own numbers on the Detection page.
 - **New accounts.** Everybody who comes in is looked up on paltalk.com; an account made in the last 30 days is posted in the room as it comes in.
 - **Ghidra Lab.** Looks inside a program without running it: risk score, risky calls, links, packers, the code in C, a report - see below.
+- **Watchdog.** Guards the files that reach this PC and Paltalk itself: a risk score for each, a vault for the bad ones, a VirusTotal check - see below.
+- **Nmap.** A network scanner run from this PC: open ports, services and OS of a machine you own - see below.
+- **OSINT.** Looks an IP, domain, hash or account up across the threat-intel feeds, sending only the indicator - see below.
 - **Dossiers.** Everybody it has seen: visits, time in the room, lines, mic time, dots, flags, who they come in with, a risk score, and how old their Paltalk account is.
 - **Reports for your admins.** `!autopsy`, `!threat`, `!roomhealth`, `!shiftreport`, `!audit` and more - see the commands below.
-- **Case files.** `!exportcase` saves the last minutes as a case file with a SHA-256 fingerprint that proves it was never changed.
+- **Case files everywhere.** Room exports, lab triages, watchdog finds, scans and lookups all save with a SHA-256 fingerprint that proves nothing was changed.
 - **A live banner.** Every panel of the banner shows what is happening in your room: chat and people per minute, the people in the room, the last events, the threat score, the top words. The shield turns amber or red and flashes on every alert.
 - **Never dots anybody by itself** unless you switch it on: red-dotting admin impersonators, and red-dotting everybody new in LOCKDOWN, are both off until you tick them.
 
@@ -126,9 +135,63 @@ All free. Put them in the `runtime` folder next to the program - or set their fo
 
 The lab's Triage tab shows what it found (*Ghidra 12.2 · Java 25 · YARA 4.6.0*). Without Ghidra it still checks files with YARA; without `yara64.exe` it uses its own small YARA. Add your own `.yar` rules to the `YaraRules` folder.
 
+## 🛡️ Watchdog
+
+<p align="center"><img src="pictures/14_watchdog.png" alt="The Watchdog page: watching Downloads and checking Paltalk" width="720"></p>
+
+The lab is for a file you choose to look at. The **Watchdog** watches by itself. It keeps an eye on the folders programs land in (your **Downloads** folder to start with) and on **Paltalk itself**, and gives everything a risk score the moment it shows up.
+
+- **A program that lands in a watched folder becomes a case** with a risk score, why it scored that, its signature, what [Detect It Easy](https://github.com/horsicq/Detect-It-Easy) makes of it, and its SHA-256. Double-click for the report (HTML, with a VirusTotal link).
+- **Check Paltalk** goes through Paltalk's own DLLs: are they signed, and does the code on disk match the file? The status line says so at a glance (*Paltalk: open, 217 DLLs, its code matches its file*). `!fcheck` runs it from the room.
+- **Scan a file** checks any file you point it at, the same way.
+- **The vault.** A risky file can be locked away - renamed, read-only and hidden, so Windows can't run it. It's put back only from this page, never from the room. Moving a file to the vault by itself at a risk you pick is off until you switch it on.
+- **VirusTotal** opens the file on VirusTotal - only its SHA-256 is ever sent, and only with your own key.
+- **Open in Lab** hands a case straight to the Ghidra Lab.
+- **Whitelist** a file you trust (by SHA-256) and the Watchdog leaves it alone.
+- **Pause / Mute.** Stop watching for a while, or turn off the chimes on the PC.
+
+Every case is kept with its SHA-256 in an audit log - the same chain of custody as the rest of the bot. The sub-tabs are **Cases**, **Vault**, **Whitelist** and **Settings**. From the room: `!fstatus`, `!fcases`, `!freport`, `!fopenreport`, `!fvt`, `!fquarantine`, `!fvault`, `!fwhitelist`, `!fpause`, `!fresume`, `!fmute`, `!funmute`, `!fcheck`, `!helpwatchdog`. The room can never name a file or a folder on the PC.
+
+## 🌐 Nmap
+
+<p align="center"><img src="pictures/15_nmap.png" alt="The Nmap page: a scan of this PC, kept as a case" width="720"></p>
+
+A real network scanner, built in. **It runs from this PC, with your IP** - and only against a machine you own or are allowed to test. Type `127.0.0.1` to scan this computer, or a host or range you set up yourself, pick the options, and **Run scan**.
+
+- **Choose what it does:** a scan type, the speed (T3 by default), the ports, and tick boxes for version detection (`-sV`), OS (`-O`), default scripts (`-sC`), skip ping (`-Pn`), open ports only, and traceroute. Add your own safe NSE scripts if you like.
+- **Every scan is a case** (like `NMAP-20261216-170446-A1B2`) with an HTML and a JSON report, and a line in the audit log holding the saved XML's SHA-256 - chain of custody.
+- **Connections** shows the addresses Paltalk is talking to right now, read straight from this PC - nothing is scanned.
+- **Targets** is where you add the machines you're allowed to scan, by name. From the room the only scans allowed are `!fnmapself` (this PC) and `!fnmapscan <name>` (one of those named targets). **A raw address typed in chat is never scanned.**
+
+The sub-tabs are **Scan**, **Cases**, **Targets** and **Connections**. From the room: `!fnmapcases`, `!fnmapreport`, `!fnmapconns`, `!fnmapself`, `!fnmapscan`, `!helpnmap`.
+
+**What it needs:** the scanner, `nmap.exe`, in `runtime\nmap\`. Get it free from [nmap.org/download](https://nmap.org/download.html) (the Windows build) - copy its files into `runtime\nmap\`. The page tells you if it can't find it.
+
+## 🔭 OSINT
+
+<p align="center"><img src="pictures/16_osint.png" alt="The OSINT page: an indicator looked up across the feeds" width="720"></p>
+
+Open-source threat intel, the careful way. Give it an **indicator** - an IP address, a domain, a file hash, or an account/email - and it asks the open feeds what they know and sums it up. It **never scans anything**; it only looks things up.
+
+- **Only the indicator ever leaves your PC**, over HTTPS. Never who asked, never anything about you or your room, and **there is no Discord or any other webhook** anywhere in the program.
+- **The free feeds need no key** - IP geolocation and DNS work right away. **VirusTotal, AbuseIPDB, Shodan and HIBP** use your own free API keys.
+- **Your keys are safe.** You type them on the SETTINGS tab; they're stored locked to your Windows account and **never shown in plain text or sent anywhere**. You never give a key to the room, and the bot never types one for you.
+- **Every answer is marked UNVERIFIED** - it's what the feeds say, a lead to check, not a verdict.
+- **Every lookup is a case** (HTML, JSON and CSV) with a SHA-256 over each raw reply - the same chain of custody as the Watchdog and Nmap.
+- **Automatic look-ups are off** until you switch them on: looking up a new case's indicators, the room's own members and peer IPs, or new joiners - each its own switch, all off to start.
+- **High-risk alerts are whispered to the admins only.**
+
+<p align="center"><img src="pictures/17_osint_settings.png" alt="OSINT settings: providers, keys locked to your account, automatic look-ups off by default" width="720"></p>
+
+The sub-tabs are **Lookup**, **Cases**, **Settings** and **Vault**. The **Vault** is an AES-256 encrypted store for evidence; a small standalone decryptor (on the command line or with a window) opens the `.enc` files later. From the room: `!fosint`, `!fosintcases`, `!fosintreport`, `!helposint`.
+
 ## Commands typed in the room
 
-All 35 commands are for the room's **admins** by default. The **Commands** page has a switch for each one: OFF, ADMINS or EVERYONE. Every answer starts with `[FORENSICS]`.
+All 53 commands are for the room's **admins** by default. The **Commands** page has a switch for each one: OFF, ADMINS or EVERYONE. Every answer starts with `[FORENSICS]`, and **every command answers in the room**.
+
+<p align="center"><img src="pictures/06_commands.png" alt="The Commands page: who may use each of the 53 commands" width="720"></p>
+
+**The room**
 
 | Command | What it does |
 |---|---|
@@ -158,11 +221,53 @@ All 35 commands are for the room's **admins** by default. The **Commands** page 
 | `!fundo` | Takes the bot's own last dot off |
 | `!freload` | Reads the settings file again |
 | `!fspymode [on\|off]` | Whisper only on or off |
-| `!triage` | Ghidra Lab: the open file's risk, YARA rules and findings |
-| `!decompile <address\|function>` | Ghidra Lab: a function's C code (3 lines - all of it is on the page) |
-| `!xrefs <address\|function>` | Ghidra Lab: what in the file calls or uses it (an import works too) |
-| `!strings <word>` | Ghidra Lab: the file's strings with that word in them |
-| `!helpghidra` | Ghidra Lab: its commands |
+
+**Ghidra Lab** (the file open on the bot's page)
+
+| Command | What it does |
+|---|---|
+| `!triage` | The open file's risk, YARA rules and findings |
+| `!decompile <address\|function>` | A function's C code (3 lines - all of it is on the page) |
+| `!xrefs <address\|function>` | What in the file calls or uses it (an import works too) |
+| `!strings <word>` | The file's strings with that word in them |
+| `!helpghidra` | The lab's commands |
+
+**Watchdog** (programs that reach this PC, and Paltalk itself)
+
+| Command | What it does |
+|---|---|
+| `!fstatus` | Is it watching: folders, Paltalk's check, today's scans, the vault, the whitelist |
+| `!fcases [how many]` | The newest cases (5) |
+| `!freport <case\|latest>` | What a case found: risk, why, signature, Detect It Easy, its SHA-256 |
+| `!fopenreport <case\|latest>` | Opens the case's report on the bot's PC |
+| `!fvt <case\|latest>` | VirusTotal's answer (only the file's SHA-256 is sent - needs your key) |
+| `!fquarantine <case\|latest>` | Locks the file in the vault (it can't run) |
+| `!fvault` | What is in the vault |
+| `!fwhitelist list\|add\|remove\|reload` | The whitelist (by SHA-256) |
+| `!fpause [minutes]` / `!fresume` | Stop / start watching |
+| `!fmute` / `!funmute` | The chimes on the bot's PC off / on |
+| `!fcheck` | Checks Paltalk's DLLs and code now |
+| `!helpwatchdog` | The Watchdog's commands |
+
+**Nmap** (runs from this PC, never the room)
+
+| Command | What it does |
+|---|---|
+| `!fnmapcases [how many]` | The newest scans (5) |
+| `!fnmapreport <case\|latest>` | What a scan found: ports, services, OS |
+| `!fnmapconns` | The addresses Paltalk is talking to now (nothing is scanned) |
+| `!fnmapself` | Scans this PC (127.0.0.1) - the open ports |
+| `!fnmapscan <name>` | Scans a named target you set up on the Nmap page |
+| `!helpnmap` | Nmap's commands |
+
+**OSINT** (looks an indicator up, never scans)
+
+| Command | What it does |
+|---|---|
+| `!fosint ip\|domain\|hash\|user <indicator>` | Looks an IP, domain, hash or account up across the feeds |
+| `!fosintcases [how many]` | The newest lookups (5) |
+| `!fosintreport <case\|latest>` | What a lookup found: each feed, its risk, the raw reply's SHA-256 |
+| `!helposint` | OSINT's commands |
 
 Every command is explained with examples in [HOW TO USE EVERY COMMAND.txt](HOW%20TO%20USE%20EVERY%20COMMAND.txt), and listed in short in [COMMANDS.txt](COMMANDS.txt).
 
@@ -189,7 +294,7 @@ Admins, trusted people, watch words, the blacklist, and the room's ban list read
 <p align="center"><img src="pictures/05_lists.png" alt="Lists page" width="720"></p>
 
 ### Commands
-Who may use each of the 35 commands: OFF, ADMINS or EVERYONE. Click to change it.
+Who may use each of the 53 commands: OFF, ADMINS or EVERYONE. Click to change it.
 
 <p align="center"><img src="pictures/06_commands.png" alt="Commands page" width="720"></p>
 
@@ -208,6 +313,21 @@ Triage (at the top of the Ghidra Lab section), Code, Edit, Hex, Search, Cases, C
 
 <p align="center"><img src="pictures/13_lab_big_view.png" alt="The lab's Big view" width="720"></p>
 
+### Watchdog
+Watches Downloads and Paltalk, scores every file, and keeps a vault for the bad ones. Cases, Vault, Whitelist and Settings.
+
+<p align="center"><img src="pictures/14_watchdog.png" alt="Watchdog page" width="720"></p>
+
+### Nmap
+A network scanner run from this PC. Scan, Cases, Targets and Connections.
+
+<p align="center"><img src="pictures/15_nmap.png" alt="Nmap page" width="720"></p>
+
+### OSINT
+Looks an indicator up across the feeds, sending only the indicator. Lookup, Cases, Settings and Vault.
+
+<p align="center"><img src="pictures/16_osint.png" alt="OSINT page" width="720"></p>
+
 ### How It Works
 The help, and the bot's own log.
 
@@ -216,9 +336,11 @@ The help, and the bot's own log.
 ## Good to know
 
 - **Whispers bring Paltalk to the front for a moment.** To whisper, the bot types in the room's box the way you would. A whisper that can't go is tried again a few times - it is never posted in the room instead.
-- **A look-alike is only ever "looks like".** Check before you act.
-- **Files next to the program:** `records\` (one file a day), `cases\` (case files and their fingerprints), `forensics_people.json` (everybody it has seen), `forensics_config.json` (the settings), `logs\` (the bot's own log), and the Ghidra Lab's `ghidra_cases\`, `reports\`, `lab_exports\` and `YaraRules\`. They stay on your PC.
-- **With other bots:** the commands that could clash have an "f" in front (`!fhelp`, `!fsearch`, `!fundo`, `!frecon`, `!freload`, `!fspymode`). If two bots in the same room share a command, switch it off in one of them.
+- **A look-alike is only ever "looks like".** Check before you act. And every OSINT answer is marked **UNVERIFIED** - a lead, not a verdict.
+- **The room can't reach your PC.** Nobody in the room can name a file or a folder on the computer. The Ghidra Lab, the Watchdog's vault and files, and Nmap's targets are all set on the bot's own pages. From the room, Nmap only ever scans this PC or a target you named yourself, and OSINT only looks an indicator up - nothing is scanned.
+- **Your keys stay yours.** API keys for VirusTotal, AbuseIPDB, Shodan and HIBP are locked to your Windows account, never shown in plain text and never sent anywhere - only the indicator or the file's SHA-256 goes out, over HTTPS. There is no Discord or other webhook in the program.
+- **Files next to the program:** `records\` (one file a day), `cases\` (room case files and their fingerprints), `forensics_people.json` (everybody it has seen), `forensics_config.json` (the settings), `logs\` (the bot's own log), the Ghidra Lab's `ghidra_cases\`, `reports\`, `lab_exports\` and `YaraRules\`, and the Watchdog, Nmap and OSINT case and report folders (with the OSINT vault and its `.enc` files). They stay on your PC.
+- **With other bots:** the commands that could clash have an "f" in front (`!fhelp`, `!fsearch`, `!fundo`, `!frecon`, `!freload`, `!fspymode`, the OSINT commands and all the Watchdog's). If two bots in the same room share a command, switch it off in one of them.
 - **Trying it in somebody else's room?** Start it with `--watch`: it reads the room and fills the banner, but never posts, answers or dots.
 
 <p align="center"><b>PALTALK FORENSICS BOT - Created by SodaDaPimp</b></p>

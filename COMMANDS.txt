@@ -1,11 +1,11 @@
-PALTALK FORENSICS BOT 2.0 - ALL CHAT COMMANDS
+PALTALK FORENSICS BOT 3.0 - ALL CHAT COMMANDS
 ==============================================================
 
 These are typed in the Paltalk room's chat box (or whispered to the
 admins - see WHISPER ONLY below). The command must be the whole message
 and starts with "!". Capitals don't matter.
 
-WHO MAY USE THEM: all 35 commands are for the room's ADMINS by default.
+WHO MAY USE THEM: all 53 commands are for the room's ADMINS by default.
 The COMMANDS page in the program has a switch for each one: OFF, ADMINS
 or EVERYONE (click to change, then SAVE). Somebody who may not use a
 command is told so in one short line. A switched-off command answers
@@ -128,6 +128,77 @@ waits 5 seconds between !triage, !decompile, !xrefs and !strings (the
 lab's SETTINGS tab: Room command wait).
 
 --------------------------------------------------------------
+WATCHDOG (programs that reach this PC, and Paltalk itself)
+--------------------------------------------------------------
+!fstatus                   is it watching: the folders, Paltalk's
+                           check, today's scans, the vault, the
+                           whitelist
+!fcases [how many]         the newest cases (5 unless you say)
+!freport <case>            what a case found: risk, why, signature,
+                           Detect It Easy, its SHA-256
+!fopenreport <case>        opens the case's report on the bot's PC
+!fvt <case>                VirusTotal's answer (only the file's
+                           SHA-256 is sent - needs your key)
+!fquarantine <case>        locks the file in the vault (renamed,
+                           read-only, hidden - it can't run)
+!fvault                    what is in the vault
+!fwhitelist list           the whitelist
+!fwhitelist add <case>     the file goes on the whitelist (by SHA-256)
+!fwhitelist remove <case>  ...and off again
+!fwhitelist reload         reads whitelist.txt again
+!fpause [minutes]          stops watching (until !fresume if no
+                           minutes - 1440 at most)
+!fresume                   watches again
+!fmute / !funmute          the chimes on the bot's PC off / on
+!fcheck                    checks Paltalk's DLLs and code now
+!helpwatchdog              these commands
+
+<case> is a case number like DROP-20261216-152001-A1B2, or latest. The
+room can never name a file or a folder on the PC, and a file is put back
+from the vault only on the bot's WATCHDOG page.
+
+--------------------------------------------------------------
+NMAP (a network scanner - it runs from this PC, never the room)
+--------------------------------------------------------------
+!fnmapcases [how many]     the newest scans (5 unless you say)
+!fnmapreport <case>        what a scan found: ports, services, OS
+!fnmapconns                the addresses Paltalk is talking to now
+                           (read from this PC - nothing is scanned)
+!fnmapself                 scans this PC (127.0.0.1) - the open ports
+!fnmapscan <name>          scans a target the owner set up on the
+                           bot's NMAP page (TARGETS) - by name only
+!helpnmap                  these commands
+
+A raw address typed in chat is never scanned - only this PC
+(!fnmapself) or a name the owner added on the NMAP page's TARGETS
+tab. <case> is like NMAP-20261216-170446-A1B2, or latest. The
+scanner (nmap.exe) lives in runtime\nmap\.
+
+--------------------------------------------------------------
+OSINT (open-source threat intel - looks an indicator up, never scans)
+--------------------------------------------------------------
+!fosint <indicator>        looks an IP, domain, file hash or account/
+                           email up and says what the feeds know (e.g.
+                           !fosint 8.8.8.8 or !fosint example.com). Put
+                           a type first to be sure: !fosint ip <addr>,
+                           or domain / hash / user.
+!fosintcases [how many]    the newest lookups (5 unless you say)
+!fosintreport <case>       what a lookup found: each feed, its risk and
+                           the SHA-256 of the raw reply
+!helposint                 these commands
+
+Only the indicator is ever sent out, over HTTPS - never who asked or
+anything about the PC, and there is no Discord or other webhook. Every
+answer is marked UNVERIFIED. Results are saved as cases (HTML/JSON/CSV)
+with a SHA-256 over each raw reply, the same chain of custody as the
+WATCHDOG and NMAP. The free feeds (IP geolocation, DNS) need no key;
+VirusTotal, AbuseIPDB, Shodan and HIBP need your own key, typed on the
+OSINT page's SETTINGS tab (stored locked to your Windows account). The
+auto-lookups (new case, room members, new joiners) are OFF until you
+switch them on there. <case> is like OSINT-20261216-204531-8BE6, or
+latest.
+
+--------------------------------------------------------------
 THE BOT
 --------------------------------------------------------------
 !fundo                     takes the bot's own last dot off again
@@ -150,5 +221,6 @@ are left alone - except a whispered !fspymode, which switches it on.
 WITH OTHER BOTS
 --------------------------------------------------------------
 The commands that could clash with other bots have an "f" in front
-(!fhelp, !fsearch, !fundo, !frecon, !freload, !fspymode). If two bots in
-the same room share a command, switch it off in one of them.
+(!fhelp, !fsearch, !fundo, !frecon, !freload, !fspymode, the OSINT
+commands, and all the WATCHDOG's). If two bots in the same room share a command, switch it off
+in one of them.

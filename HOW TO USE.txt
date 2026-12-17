@@ -1,5 +1,5 @@
-PALTALK FORENSICS BOT 2.0  -  Created by SodaDaPimp
-====================================================
+PALTALK FORENSICS BOT  -  Created by SodaDaPimp
+================================================
 
 A black-box recorder for your Paltalk room. It records everybody coming and going, every chat line, mic turns,
 dots and bounces, watches for trouble (look-alike names, admin impersonators, clone waves, floods, ghosts...)
@@ -11,8 +11,7 @@ START
 3. Pick your room at the top and click CONNECT. It says "Forensics Bot Loaded" in the room (switch that off
    on the Settings page if you like).
 4. Lists page > "Get admins from Paltalk" (open the room's Admin Console on its Admins tab first), then SAVE.
-   Until then only admins seen dotting somebody - and you, whispering from the account the bot runs on - can
-   use the commands.
+   Until then only you (SodaDaPimp) and admins seen dotting somebody can use the commands.
 5. Lists page > "Get ban list from Paltalk" (open the room's Admin Console on its Bans & Bounces tab first).
    It reads Banned Members and Bounced, and ban evasion then flags those names - and names made to look like
    them (He11raiser for Hellraiser) - when they come in. While connected it reads them again by itself every
@@ -39,10 +38,13 @@ THE PAGES
   SETTINGS      whisper only, room alerts, alert style, records, posture, the two things it can do BY ITSELF,
                 window size
   GHIDRA LAB    looks inside a program without running it (Ghidra + YARA) - see GHIDRA LAB below
+  WATCHDOG      checks every program that lands in your Downloads, and Paltalk itself - see WATCHDOG below
+  NMAP          a network scanner that runs from this PC (standard scans, safe scripts) - see NMAP below
+  OSINT         open-source threat intel - looks an indicator up, never scans - see OSINT below
   HOW IT WORKS  help and the bot's own log
   SAVE turns gold when there are changes that aren't saved yet.
 
-COMMANDS (admins; every one answers in the room - see COMMANDS.txt and HOW TO USE EVERY COMMAND.txt)
+COMMANDS (admins; every one answers in the room)
   !fhelp (or !forensics)          the list of commands
   !autopsy [minutes]              what happened in the last minutes
   !timeline [how many]            the last events
@@ -73,8 +75,31 @@ COMMANDS (admins; every one answers in the room - see COMMANDS.txt and HOW TO US
   !xrefs <address|function>       what in the file calls or uses it (an import works too)
   !strings <word>                 the file's strings with that word in them
   !helpghidra                     the lab's commands
+  !fstatus                        the WATCHDOG: is it watching, today's scans, the vault
+  !fcases [how many]              the WATCHDOG's newest cases
+  !freport <case>                 what a case found (risk, why, signature, Detect It Easy)
+  !fopenreport <case>             opens a case's report on the bot's PC
+  !fvt <case>                     VirusTotal's answer (only the file's SHA-256 is sent)
+  !fquarantine <case>             locks the file in the vault, where it can't run
+  !fvault                         what is in the vault
+  !fwhitelist list|add <case>|remove <case>|reload
+  !fpause [minutes] / !fresume    stops / starts watching
+  !fmute / !funmute               the chimes on the bot's PC
+  !fcheck                         checks Paltalk's DLLs and code now
+  !helpwatchdog                   the WATCHDOG's commands
+  !fnmapcases [how many]          the newest NMAP scans
+  !fnmapreport <case>             a scan's ports, services and OS
+  !fnmapconns                     the addresses Paltalk talks to now (read only)
+  !fnmapself                      scans this PC (127.0.0.1)
+  !fnmapscan <name>               scans a target the owner set up on the NMAP page
+  !helpnmap                       the NMAP commands
+  !fosint <indicator>             looks an IP, domain, hash or account up (threat intel; never scans)
+  !fosintcases [how many]         the newest OSINT lookups
+  !fosintreport <case>            a lookup's feeds, risk and the raw reply's SHA-256
+  !helposint                      the OSINT commands
+  (<case> = a case number like DROP-20261216-152001-A1B2, or latest)
 
-WHISPER ONLY
+WHISPER ONLY (like the War Bot's spy mode)
   Switch it on on the Settings page, or type !fspymode (or !fspymode on) - !fspymode off switches it off.
   While it is on, everything the bot says - answers, alerts, Loaded and Disconnected - goes to the room's
   admins as a whisper (Paltalk's "/" then All Admins), never to the room. Its answers about whisper only are
@@ -99,11 +124,17 @@ FILES (next to the program)
   reports\        the lab's reports (HTML and JSON)
   lab_exports\    patched copies saved from the lab's HEX tab
   YaraRules\      the YARA rules the lab uses (add your own .yar files here)
-  runtime\        Ghidra, Java and YARA for the lab
+  runtime\        Ghidra, Java, YARA and Detect It Easy (runtime\die) for the lab and the WATCHDOG, and Nmap (runtime\nmap) for NMAP
+  reports\        the WATCHDOG's and OSINT's case reports too (HTML + JSON, one per case; OSINT adds CSV)
+  audit\          the WATCHDOG's and OSINT's audit logs: one CSV a day each (kept 30 days)
+  osint_evidence.jsonl    the OSINT lookups, one line each (UNVERIFIED_OSINT, each raw reply's SHA-256)
+  dossiers\       unified dossiers exported from the OSINT page (HTML + .sha256)
+  vault\          files the WATCHDOG locked away (.quarantined, read-only, hidden) and quarantine_manifest.csv
+  whitelist.txt   files (sha256:...) and folders (path:C:\Folder\*) the WATCHDOG leaves alone
 
 WITH THE OTHER BOTS
-  Its commands have their own names (!fhelp, !fsearch, !freload, !fundo, !frecon, !fspymode), so they don't clash with
-  other bots like the PALTALK MIC TIMER. If two bots share a command in the same room, switch one off.
+  Its commands have their own names (!fhelp, !fsearch, !freload, !fundo, !frecon, !fspymode and the WATCHDOG's, NMAP's and OSINT's !f...), so they
+  don't clash with the mic timer, the War Bot or the Gong Bot. If two bots share a command in the same room, switch one off.
 
 NEW ACCOUNTS (Detection page - like the War Bot's recon)
   Everybody who comes in is looked up on paltalk.com (admins and trusted people aren't). An account made in the
@@ -123,8 +154,11 @@ GHIDRA LAB (looks inside a program - it is never run)
   Open a file with OPEN FILE, or drop it on the window. YARA checks it against the rules in the YaraRules folder
   at once; then Ghidra imports and analyses it (the first time can take a few minutes - STOP stops it and keeps
   YARA's answer). The banner's ticker shows what the lab is doing and the file's risk.
-  TRIAGE    the risk score (Ghidra + YARA, 0-100), the findings (double-click one to see its code), the file's
-            SHA-256 and MD5; Open report (an HTML report in reports\), Triage again, Post in room
+  TRIAGE    the risk score (Ghidra + YARA, 0-100 - or the WATCHDOG's if that is higher), the findings (double-click
+            one to see its code), the functions that use risky calls ranked worst first ([FUNCTION 45]), the
+            WATCHDOG's look at the file (its build, signature, Detect It Easy, the links and addresses inside), the
+            file's SHA-256 and MD5; Open report (an HTML report in reports\, with a VirusTotal link), Triage again,
+            Post in room
   CODE      the functions (type in the box to find one), the assembly and the C code side by side; Xrefs lists
             what uses it, Big view opens them in a big window
   EDIT      rename a function or a variable, change a variable's type, add a C struct
@@ -141,11 +175,75 @@ GHIDRA LAB (looks inside a program - it is never run)
             runtime\yara - or set their folders on the lab's SETTINGS tab. Without Ghidra the lab still scans with
             YARA; without yara64.exe it uses its own small YARA.
 
+WATCHDOG (what reaches your PC, and Paltalk itself - nothing is ever run)
+  While Paltalk is open it watches your Downloads folder (and the Desktop, Temp or folders of your own if you
+  switch them on). A program that lands there is scanned as soon as it has finished downloading: its headers
+  and build time, the risky Windows calls it imports (keyloggers, injection, screen grabs, sending data out),
+  packed code, its signature and who signed it, Detect It Easy (packer and compiler), YARA (seven rules for
+  Paltalk cheats, stealers, injectors and webhooks), the links and addresses inside it, whether it is running,
+  and VirusTotal by its fingerprint if you add your key. It gets a risk (0-100), a case number and a report.
+  It also checks Paltalk every few seconds: an unsigned DLL from outside Paltalk's and Windows' folders loaded
+  in Paltalk is an INJ case, and Paltalk's code in memory that doesn't match Paltalk.exe is a MEM case (both
+  risk 65 at least). It only reads Paltalk; it never changes it.
+  A case at 60 or more (you pick) posts one line in the room - never a file path - or whispers it to the
+  admins with whisper only on:
+    [FORENSICS] 🚨 WATCHDOG: free_nitro.exe landed in Downloads - risk 79/100 HIGH | sends data to a Discord
+    or Telegram bot, YARA: Webhook_Or_Telegram_Exfiltrator, 5 risky Windows calls | case DROP-... (!freport)
+  A program at 30 or more opens in the GHIDRA LAB by itself when the lab has nothing open.
+  CASES      every scan, worst in red: Open report, Open in lab, VirusTotal, Whitelist, Quarantine, Delete case
+  VAULT      what is locked away; Put it back moves the file you click back where it was
+  WHITELIST  files and folders it leaves alone; Add folder, Remove, Edit whitelist.txt, Read it again
+  SETTINGS   the folders, Paltalk's checks, the room alert's risk, the GHIDRA LAB's risk, vaulting by itself (off
+             unless you switch it on), Detect It Easy, VirusTotal and your key (saved locked to your Windows
+             account), chimes and quiet while Paltalk uses your mic, the shield by the clock, Start with Windows
+  At the top: Scan a file (or drop one on the WATCHDOG page), Check Paltalk, Pause (15 or 30 minutes, an hour,
+  or until you resume it) and Mute.
+  The shield by the clock: green watching, cyan waiting for Paltalk, amber paused, red right after an alert.
+  Right-click it for the newest report, the reports / vault / audit folders, the whitelist, pause, mute, quiet
+  on mic, Start with Windows and Exit. Click it to open the bot.
+
+NMAP (a network scanner - it runs from this PC, never from the room)
+  Admins only. The scanner (nmap.exe) is in runtime\nmap. Type a target
+  on the NMAP page, or let an admin run !fnmapself (this PC) or
+  !fnmapscan <name> (a target you set up here first). A raw address
+  typed in chat is never scanned.
+  SCAN         type a target, pick the scan type, speed, ports and the
+               safe scripts, then Scan - the output streams live
+  CASES        every scan: Open report (HTML + JSON), Delete case
+  TARGETS      the names admins may scan from chat (!fnmapscan <name>);
+               you add them here, so the room can never name a raw address
+  CONNECTIONS  the addresses Paltalk is talking to now, read from this
+               PC (nothing is scanned or sent)
+  No vuln, exploit, brute or intrusive scripts, and no spoofing or
+  evasion flags. Without Npcap and admin it uses connect scans.
+
+OSINT (open-source threat intel - it looks an indicator up, never scans)
+  Admins only. OSINT asks public threat-intel feeds about an indicator -
+  an IP, a domain, a file's SHA-256, or an account / email - and tells you
+  what they know. It never scans or touches the indicator. Only the
+  indicator is ever sent out, over HTTPS; never who asked, and never
+  anything about your PC. There is no Discord or other webhook. Every
+  answer is marked UNVERIFIED - a lead, not proof.
+  LOOKUP    pick a type (or let it work it out), type an indicator, Look up;
+            the feeds' answers stream into the box
+  CASES     every lookup: Open report (HTML / JSON / CSV), Delete, Reports,
+            Audit, and Export dossier (one page joining this case's NMAP,
+            GHIDRA LAB and OSINT findings, with a .sha256)
+  SETTINGS  OSINT on/off; the feeds (free IP geolocation and DNS need no
+            key; VirusTotal, AbuseIPDB, Shodan and Have I Been Pwned need
+            your own, saved locked to your Windows account); the three
+            auto-lookups (all OFF until you switch them on); the HIGH-risk
+            admin whisper; cache, rate limit, and how long to keep cases
+  VAULT     package a case into a .zip (with a manifest and SHA-256),
+            encrypt a file to a locked .enc (AES-256, passphrase) and
+            decrypt one back, and a self-test
+  Each lookup is a case with a SHA-256 over every raw reply - the same
+  chain of custody as the WATCHDOG and NMAP. A HIGH-risk automatic hit is
+  whispered to the room's admins, never posted in the room or sent anywhere
+  else. From chat: !fosint, !fosintcases, !fosintreport, !helposint. There
+  is also a decryptor on the command line:
+    "PALTALK FORENSICS BOT Created by SodaDaPimp.exe" --decrypt <in.enc> <out.zip> [passphrase]
+  (and --selftest).
+
 TRYING IT IN SOMEBODY ELSE'S ROOM
   Start it with --watch: it reads the room and fills the banner, but never posts, answers or dots.
-
-WHAT YOU NEED
-  Windows 10 or 11 and the Paltalk app for Windows, signed in with an account that is an admin of the room.
-  The bot runs on your own Paltalk account: open your room in Paltalk first, then start the bot.
-  Windows may say "Windows protected your PC" the first time (the program isn't signed): click
-  "More info", then "Run anyway".
